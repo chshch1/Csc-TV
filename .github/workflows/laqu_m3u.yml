@@ -1,0 +1,134 @@
+# 2026-12-14 三份列表不再入库：改为 artifact 上传，由海纳思拉取（仓库已转公开，避免地址与上游凭证外泄）
+#            仍入库的只剩 bm_yuan.json 这一个规则表
+# 三份列表合并为一个工作流，单 job 内依次执行：hb、fy、cj
+# 时区：cron 用 UTC，下面一条对应北京时间 07:30 / 10:30 / 13:30
+# 2026-12-09 定时改为非整点两档 + 当天已跑过就跳过。
+#            原因：整点 :00 的 cron 实测被 GitHub 丢弃（laqu_epg.yml 的 `0 23 * * *` 拿到 0 次 schedule 运行），
+#            而同库 :30 分的 cron 有投递记录。现改为 08:47 / 12:47 两个非整点档，
+#            任一轮成功当天即停，避免重复烧 Actions 分钟（一轮 hb+fy+cj 约 2 分钟）。
+#            每日主入口改为外部定时任务打的 workflow_dispatch（07:00），这里只作备份。
+# 2026-12-09 最终决定：schedule 已彻底删除（改成 08:47 / 12:47 后当天仍是 0 次投递，
+#            本库的最后一条 schedule 运行停在 12-08 07:10）。唯一入口是外部定时任务的 workflow_dispatch，
+#            push 三个 laqu 脚本或本文件时也会跑一轮。
+# 2026-12-08 定时定为 07:30：排在 build_epg.py 之后、sync-icons（08:30）之前，
+#            列表头部 x-tvg-url 里的 EPG commit sha 才是当天刚生成的那份
+# 2026-12-07 由 update-hb-m3u.yml / update-fy-m3u.yml / update-cj-m3u.yml 合并而来
+# 2026-12-07 filter_report.log 不再入库（探测摘要只在 Actions 日志里）
+# 2026-12-07 失效链接探测内联进三个脚本（原 filter_links.py 已删除），生成即筛
+# 2026-12-08 fy 上游 cmvideo 的 jpg 封面图不稳定（同批 URL 先 200 后全 404，酷9 不显图），
+#            故 fy 兜底回退为 hebei（暂无图标v2）；等 24 张图入库后本地匹配会自动接管
+# 2026-12-08 四个脚由 fetch_* 改名为 laqu_*
+# 2026-12-08 三份列表开始带 EPG：tvg-id = canon(频道名)，头部 x-tvg-url 指向
+#            epg/epg.xml.gz（由 epg/build_epg.py 每天合并生成）；
+#            原先"剔除 tvg-id / x-tvg-url"的三条 sed 已删除，不要再加回去
+# 2026-12-14 udpxy 前缀（UDP_PREFIX）与上游聚合基址（CJ_BASE）挪进 Secrets，
+#            两个脚本只从环境变量取，仓库里不再出现明文主机名。
+# 2026-12-14 起 EPG 与台标搬回本仓：epg/ 存节目单、logo/ 存台标，与本文件构成同一条链。
+on:
+  workflow_call:
+  push:
+    paths:
+      - 'udp'
+      - 'udp列表.txt'
+      - 'laqu_hebei.py'
+      - 'laqu_fyang.py'
+      - 'laqu_caiji.py'
+      - 'laqu_bm_bd.py'
+      - 'bm_bend.json'
+      - 'bm_yuan.json'
+      - '.github/workflows/laqu_m3u.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: heb-logo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      - name: Refresh upstream alias table
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          timeout 180 python3 laqu_bm_bd.py
+          rc=$?
+          set -e
+          echo "laqu_bm_bd.py exit=$rc"
+          exit $rc
+
+      - name: Commit bm_yuan.json
+        run: |
+          git config user.name chshch1
+          git config user.email 46697551+chshch1@users.noreply.github.com
+          if [ -z "$(git status --porcelain -- bm_yuan.json)" ]; then echo "alias no change"; exit 0; fi
+          git add bm_yuan.json
+          git commit -m "chore: refresh bm_yuan.json"
+          for i in 1 2 3; do git pull --rebase --autostash -q origin main || true; git push origin HEAD:main && exit 0; sleep 3; done
+          exit 1
+
+      # ---------- 1) hb.m3u ----------
+      - name: Build hb.m3u
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UDP_PREFIX: ${{ secrets.UDP_PREFIX }}
+        run: |
+          set +e
+          timeout 1200 python3 laqu_hebei.py
+          rc=$?
+          set -e
+          echo "laqu_hebei.py exit=$rc"
+          exit $rc
+
+      # ---------- 2) fy.m3u ----------
+      - name: Build fy.m3u
+        env:
+          FY_M3U_URL: ${{ secrets.FY_M3U_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$FY_M3U_URL" ]; then
+            echo "::warning::Secret FY_M3U_URL not set, keep old fy.m3u"
+            exit 0
+          fi
+          set +e
+          timeout 1800 python3 laqu_fyang.py --logo-fallback hebei
+          rc=$?
+          set -e
+          echo "laqu_fyang.py exit=$rc"
+          exit $rc
+
+      # ---------- 3) cj.m3u ----------
+      - name: Build cj.m3u
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CJ_BASE: ${{ secrets.CJ_BASE }}
+        run: |
+          set +e
+          timeout 3000 python3 laqu_caiji.py
+          rc=$?
+          set -e
+          echo "laqu_caiji.py exit=$rc"
+          exit $rc
+      # ---------- 产物：不入库，走 artifact 供海纳思拉取 ----------
+      - name: Upload lists (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lists
+          path: |
+            hb.m3u
+            fy.m3u
+            cj.m3u
+          if-no-files-found: warn
+          retention-days: 30

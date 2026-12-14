@@ -1,0 +1,103 @@
+# 每天一次（北京 08:30）拉 Csc-TV 的 hb/fy/cj 三份列表刷新 logo/keep.txt，
+# 只补列表用到且本地缺的台标；已有同名一律保留，不覆盖，也从不删文件。
+# 脚本与清单都在 logo/ 目录内。
+# 8:30 紧跟 Csc-TV 07:30 那轮之后 → 次日 07:30 的列表就能带上新图。
+# 2026-12-14 三份列表不再进 Csc-TV 仓库，改为读它的 Actions artifact（名称 lists）；
+#            同库读自己的 artifact 用 GITHUB_TOKEN，故 permissions 里显式给 actions: read。
+# 2026-12-14 台标与 EPG 一起搬回本仓：台标落 logo/，节目单落 epg/；
+#            2026-12-14 拆成 logo/ 与 epg/ 两个目录，各自独立。
+# 提交后对 logo/ 做一次目录级 purge（新 PNG 不再被 CDN 缓存成 404）。
+# 运行摘要只打在本步日志里，不落盘。
+# 2026-12-08：sync_icons.py 与 keep.txt 移入 logo/；定时由 02:00 改为 08:30（每天一轮）。
+# 2026-12-09：分钟由 :30 改到 :53（避开整点高负载），并把每日主入口改为外部 workflow_dispatch（07:00）。
+# 2026-12-09 最终决定：schedule 已彻底删除（最后一条 schedule 运行停在 12-07，
+#            12-08 / 12-09 均未投递），唯一入口是外部定时任务的 workflow_dispatch。
+# 单独 dispatch / push 触发时独立运行；海纳思按 EPG → 列表 → 台标的顺序依次派发。
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'logo/sync_icons.py'
+      - '.github/workflows/laqu_logo.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: sync-icons
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: 取三份列表（Csc-TV artifact）
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/lists"
+          resp="$RUNNER_TEMP/artifacts.json"
+          code=$(curl -sS -o "$resp" -w '%{http_code}' \
+            -H "Authorization: Bearer ${REPO_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts?name=lists&per_page=5")
+          if [ "$code" != "200" ]; then
+            echo "::error::查 Csc-TV 的 artifact 失败（HTTP ${code}）：$(head -c 200 "$resp")"
+            echo "读本库 artifact 需要 permissions: actions: read。"
+            exit 1
+          fi
+          aid=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(a[0]['id'] if a else '')" "$resp")
+          if [ -z "$aid" ]; then
+            echo "::error::Csc-TV 目前没有未过期的 lists artifact（列表已不入库，只能走 artifact）"
+            exit 1
+          fi
+          echo "artifact #$aid"
+          loc=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer ${REPO_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${aid}/zip")
+          if [ -z "$loc" ]; then
+            echo "::error::拿不到 artifact #${aid} 的下载地址（权限不足或已过期）"
+            exit 1
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/lists.zip" "$loc"
+          unzip -o -q "$RUNNER_TEMP/lists.zip" -d "$RUNNER_TEMP/lists"
+          ls -l "$RUNNER_TEMP/lists"
+          # 三份齐全才继续：残缺 artifact 会让 keep.txt 少记一批台
+          for f in hb fy cj; do
+            if [ ! -s "$RUNNER_TEMP/lists/$f.m3u" ]; then
+              echo "::error::artifact 里缺 $f.m3u（该轮列表未全部构建成功），本轮不动台标"
+              exit 1
+            fi
+          done
+
+      - name: Sync missing icons
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 logo/sync_icons.py --lists "$RUNNER_TEMP/lists"
+          rc=$?
+          set -e
+          echo "sync_icons.py exit=$rc"
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- logo)" ]; then
+            echo "没有变化"
+            exit 0
+          fi
+          added=$(git status --porcelain -- logo | grep -c '^??' || true)
+          git add logo
+          git commit -m "chore: 同步台标（新增 ${added} 个，不覆盖已有）"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
+      - name: 刷新 gcore 缓存（logo 目录）
+        # 新 PNG 提交后 gcore 上可能还是旧 404，这里对 logo/ 做一次目录级 purge
+        if: always()
+        run: |
+          set +e
+          curl -sS --max-time 90 "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/logo/" | head -c 300
+          echo ""
+          echo "purge 已触发（失败不影响已提交内容）"

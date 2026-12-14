@@ -1,0 +1,119 @@
+# 合并 112114 + fanmingming 两份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
+# 产物两份，内容完全一致：epg/epg.xml.gz（约 70KB）与 epg/epg.xml（约 0.8MB 明文）。
+# 列表头部 x-tvg-url 指向 .gz；明文那份给不认 .gz 的播放器、以及酷9 里手动填 EPG 订阅时用。
+# 目录：epg/ 放节目单与合并脚本，logo/ 放台标 PNG 与补齐脚本，各自独立维护。
+# 2026-12-14 从 TV-Store 整体搬回本仓，节目单与台标同库同目录，一起走本仓 jsDelivr。
+# 时间：2026-12-09 起改为「非整点、每天 2 档尝试 + 当天已产出就跳过」。
+#       原因：GitHub 的 schedule 只是 best-effort 投递，实测本库自 12-05 建工作流起一次都没被投递，
+#       单一时间点（原北京 07:00）一旦漏投，当天整天没有节目单。现在给它 24 次机会，
+#       成功一轮后当天其余轮次自动跳过，不再重复消耗。
+#       公开库不计费，单轮只跑十几秒，成本可忽略。
+# 2026-12-09 复盘：`0 23 * * *` / `0 * * * *` 这类整点 cron 在本库实测 0 次投递（runs?event=schedule
+#       返回 total_count=0），而同库 `30 0 * * *` 的 sync-icons 有 schedule 运行记录，
+#       推测整点 :00 正是被丢的那批。改成 08:37 / 12:37 非整点后当天仍为 0 次投递，
+#       说明本库的 schedule 整体不可用。
+# 2026-12-09 最终决定：schedule 已彻底删除（本库历史 schedule 触发恒为 0），
+#       唯一入口是外部定时任务打的 workflow_dispatch（每天 07:00，云电脑）；
+#       push 改动 build_epg.py 或本文件时也会跑一轮，用于即时验证。
+# 单独 dispatch / push 触发时独立运行；海纳思按 EPG → 列表 → 台标的顺序依次派发。
+# 2026-12-14 三份列表不再进 Csc-TV 仓库，改为读取其 Actions artifact（名称 lists）。
+#            同库读自己的 artifact 用自带的 GITHUB_TOKEN 即可，所以下面 permissions 里
+#            必须显式给 actions: read（一旦写了 permissions 块，默认权限会被收窄）。
+# 提交信息里带上"台/条/体积"，不额外落统计文件。
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'epg/build_epg.py'
+      - 'laqu_hebei.py'          # canon() 与列表侧共用，改它必须重建 EPG
+      - '.github/workflows/laqu_epg.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: build-epg
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: 取三份列表（Csc-TV artifact）
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/lists"
+          resp="$RUNNER_TEMP/artifacts.json"
+          code=$(curl -sS -o "$resp" -w '%{http_code}' \
+            -H "Authorization: Bearer ${REPO_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts?name=lists&per_page=5")
+          if [ "$code" != "200" ]; then
+            echo "::error::查 Csc-TV 的 artifact 失败（HTTP ${code}）：$(head -c 200 "$resp")"
+            echo "读本库 artifact 需要 permissions: actions: read。"
+            exit 1
+          fi
+          aid=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(a[0]['id'] if a else '')" "$resp")
+          if [ -z "$aid" ]; then
+            echo "::error::Csc-TV 目前没有未过期的 lists artifact（列表已不入库，只能走 artifact）"
+            exit 1
+          fi
+          echo "artifact #$aid"
+          loc=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer ${REPO_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${aid}/zip")
+          if [ -z "$loc" ]; then
+            echo "::error::拿不到 artifact #${aid} 的下载地址（权限不足或已过期）"
+            exit 1
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/lists.zip" "$loc"
+          unzip -o -q "$RUNNER_TEMP/lists.zip" -d "$RUNNER_TEMP/lists"
+          ls -l "$RUNNER_TEMP/lists"
+          # 三份齐全才继续：某一轮 hb/fy/cj 有脚本失败时 artifact 会是残缺的，
+          # 拿它过滤 EPG 会把节目单剪掉一大半
+          for f in hb fy cj; do
+            if [ ! -s "$RUNNER_TEMP/lists/$f.m3u" ]; then
+              echo "::error::artifact 里缺 $f.m3u（该轮列表未全部构建成功），本轮不动 EPG"
+              exit 1
+            fi
+          done
+
+      - name: 合并 EPG
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 epg/build_epg.py --lists "$RUNNER_TEMP/lists" | tee /tmp/epg.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "build_epg.py exit=$rc"
+          if [ "$rc" != "0" ]; then
+            echo "生成失败，不提交"
+            exit 1
+          fi
+          STATS=$(grep '^EPGSTATS' /tmp/epg.log | tail -1 | sed 's/^EPGSTATS //')
+          git config user.name "chshch1"
+          git config user.email "chshch1@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- epg/epg.xml.gz epg/epg.xml)" ]; then
+            echo "没有变化"
+            exit 0
+          fi
+          git add epg/epg.xml.gz epg/epg.xml
+          git commit -m "chore: 合并 EPG（${STATS}）"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase --autostash || true; sleep 3; done
+          exit 1
+      - name: 刷新 gcore 缓存（epg.xml.gz / epg.xml）
+        # 每次实际提交后做一次 purge，CDN 上可能还挂着旧版
+        if: always()
+        run: |
+          set +e
+          for f in epg/epg.xml.gz epg/epg.xml; do
+            echo "-- purge $f"
+            curl -sS --max-time 90 "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/$f" | head -c 300
+            echo ""
+          done
+          echo "purge 已触发（失败不影响已提交内容）"

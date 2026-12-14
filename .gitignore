@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+# 三份列表不入库：由 Actions 生成后作为 artifact 上传，海纳思拉取
+hb.m3u
+fy.m3u
+cj.m3u

@@ -1,0 +1,93 @@
+{
+  "_readme": "台标匹配规则总表（唯一规则来源，替代原 rules.json）。查表顺序：logo同名 → 去后缀 → 自建别名 → 上游别名 → regex → contains → group → iconList → fallback。地市频道由 contains 按名字命中（如\"石家庄文化娱乐\"→石家庄），县级频道由 group 按 #genre# 段名命中（县级高清→河北县级高清、县级普清→河北县级普清），因此不再需要 alias_groups 精确名单。除 bm_yuan.json（由 laqu_bm_bd.py 从 taksssss/tv 刷新）外，其余规则全部写在本文件。fy 原私有别名表（CCTV5P/CCTV4K/CGTN* 等 13 条）与熊猫频道正则已统一并入本文件，脚本内不再保留私有表。fallback 指向「暂无图标v2」（仿上视新闻版占位图 600×216 纯白，后缀 v2 仅用于绕开 jsDelivr/gcore 旧文件缓存）；「河北测试」只保留给测试频道（alias 测试专用）。target / value 必须是本仓 logo/ 里存在的文件名主干（不含 .png）。键名大小写、空格不敏感。2026-12-07：fallback 改指 暂无图标v2；laqu_caiji.py 的 tvg-logo/group-title 属性拼接 bug 已修；cj 改为至少 2 个上游可用即可出稿。",
+  "alias": {
+    "睛彩河北": "河北睛彩",
+    "聚鲨环球": "聚鲨环球精选",
+    "九屏直播": "河北九屏直播",
+    "测试专用": "河北测试",
+    "CETV早期教育": "CETV3",
+    "CGTN英文记录": "CGTN纪录",
+    "中国农林卫视": "农林卫视",
+    "cctv5p": "CCTV5+",
+    "cctv4k": "CCTV4K",
+    "cctv8k": "CCTV8K",
+    "cctv164k": "CCTV16",
+    "cgtnar": "CGTN阿拉伯语",
+    "cgtnalby": "CGTN阿拉伯语",
+    "cgtnfr": "CGTN法语",
+    "cgtnfrench": "CGTN法语",
+    "cgtnru": "CGTN俄语",
+    "cgtnsp": "CGTN西班牙语",
+    "cgtndoc": "CGTN纪录",
+    "cgtn外语纪录": "CGTN纪录",
+    "cgtnen": "CGTN"
+  },
+  "regex": [
+    [
+      "^临时直播0?\\d+$",
+      "河北临时直播"
+    ],
+    [
+      "^美丽河北.*$",
+      "河北文旅慢直播"
+    ],
+    [
+      "^熊猫频道\\s*\\d*\\s*(高清|超清|标清)?$",
+      "熊猫"
+    ]
+  ],
+  "contains": [
+    {
+      "name": "石家庄",
+      "target": "石家庄"
+    },
+    {
+      "name": "沧州",
+      "target": "沧州"
+    },
+    {
+      "name": "秦皇岛",
+      "target": "秦皇岛"
+    },
+    {
+      "name": "唐山",
+      "target": "唐山"
+    },
+    {
+      "name": "廊坊",
+      "target": "廊坊"
+    },
+    {
+      "name": "保定",
+      "target": "保定"
+    },
+    {
+      "name": "衡水",
+      "target": "衡水"
+    },
+    {
+      "name": "邯郸",
+      "target": "邯郸"
+    },
+    {
+      "name": "邢台",
+      "target": "邢台"
+    },
+    {
+      "name": "张家口",
+      "target": "张家口"
+    },
+    {
+      "name": "承德",
+      "target": "承德",
+      "exclude": [
+        "承德县"
+      ]
+    }
+  ],
+  "group": {
+    "县级高清": "河北县级高清",
+    "县级普清": "河北县级普清"
+  },
+  "fallback": "暂无图标v2"
+}

@@ -61,7 +61,7 @@ udp  ──▶  laqu_hebei.py  ──▶  hb.m3u  ──▶  播放器订阅
 上游别名页 / 镜像 ──▶ laqu_bm_bd.py ──▶ bm_yuan.json
 ```
 
-三个抓取脚本写完后都会就地做一次**失效链接探测**，不再有单独的过滤脚本；其中 `laqu_hebei.py` 对「央视频道」「河北频道」两组整组免测，其余分组照常剔除。
+三个抓取脚本写完后都会就地做一次**失效链接探测**，不再有单独的过滤脚本；其中 `laqu_hebei.py` 对「央视频道」「卫视频道」「高清频道」「河北频道」四组整组免测，其余分组照常剔除。
 
 **EPG 由本仓统一提供**：三份列表给每个频道写 `tvg-id`（值 = 别名表标准名过 `canon()`），头部带 `x-tvg-url`，固定指向 `https://gcore.jsdelivr.net/gh/chshch1/Csc-TV@main/epg/epg.xml.gz`，并在末尾追加唯一 query `?v=YYYYMMDD-hb|fy|cj`，按北京时间每天换代、三份各不相同；播放器按 URL 记账，地址一变就重新下节目单，用来绕开客户端把旧 EPG 缓存住的问题；同一天内多次构建保持同一个值，想要每次构建都变就给工作流加环境变量 `EPG_STAMP`；gz 版体积小、国内可达；jsDelivr 对 `@main` 有 12 小时缓存，由本仓 `laqu_epg.yml` 每次提交后调 purge 刷掉；112114 + fanmingming 两源合并，同频道择一源不混时间轴，由 `build_epg.py` 随海纳思的定时调度生成一轮。
 

@@ -482,5 +482,6 @@ python3 laqu_caiji.py --from-dir /tmp/cj_src
 ## 🌐 友情链接
 
 - [软件商店 · TV-Store](https://github.com/chshch1/TV-Store) —— 同作者的 Android TV 侧载工具。
+- [小米桌面 · MiTV](https://github.com/chshch1/TV-Launcher) —— 同作者的 Android TV 桌面。
 - [实时公交 · CzBus](https://github.com/chshch1/Csc-Bus) —— 同作者的另一个 Android 项目。
 - [LINUX DO](https://linux.do/) —— 真诚分享、友好讨论的技术社区。

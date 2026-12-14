@@ -609,7 +609,10 @@ def main():
     ap.add_argument("--rules", default=DEFAULT_RULES, help="规则总表 JSON（默认 bm_bend.json）")
     ap.add_argument("--no-upstream-alias", action="store_true",
                     help="不并入上游别名表（只用自建别名 + 自有规则）")
-    ap.add_argument("--skip-filter", action="store_true", help="不剔除失效链接（默认生成后探测）")
+    ap.add_argument("--filter", action="store_true",
+                    help="生成后做失效链接探测并剔除（默认关闭：hb 走内网组播，产出保留上游全量）")
+    ap.add_argument("--skip-filter", action="store_true",
+                    help="已废弃，默认即不探测；保留仅为兼容旧命令行")
     args = ap.parse_args()
     if not args.prefix:
         raise SystemExit("缺少 udpxy 前缀：设置环境变量 UDP_PREFIX，或加 --prefix http://<host>:4022/udp/")
@@ -658,8 +661,10 @@ def main():
             print("   [%s] %s" % (g, n))
 
 
-    if not args.skip_filter:
+    if args.filter:
         filter_dead_links(args.out)
+    else:
+        print("链接探测：跳过（hb 走内网组播，产物保留上游全量 %d 条）" % len(rows))
 
 if __name__ == "__main__":
     main()

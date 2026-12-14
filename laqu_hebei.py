@@ -444,6 +444,8 @@ FILTER_DEAD_CODES = (404, 410, 503)
 FILTER_SOFT_CODES = (401, 403, 429, 451)
 FILTER_THREADS = 16
 FILTER_TIMEOUT = 6
+# 这两组不参与失效探测：央视频道 / 河北频道都是本地组播的骨干台，探到假死会把整台删掉
+PROTECT_GROUPS = ("央视频道", "河北频道")
 FILTER_MAX_DEAD_RATIO = 0.3     # 失效超过 30% 判为探测端异常，本轮不删任何频道
 
 
@@ -493,13 +495,14 @@ def _sweep(urls, threads, timeout):
     return out
 
 
-def filter_dead_links(path, strict=True):
-    """就地剔除失效及存疑频道，返回保留条数；strict=False 时仅剔除两轮均失效的频道"""
+def filter_dead_links(path, strict=True, skip_groups=()):
+    """就地剔除失效及存疑频道，返回保留条数；strict=False 时仅剔除两轮均失效的频道。
+    skip_groups 里的分组整组不参与探测，也就不可能被删。"""
     if not os.path.exists(path):
         print("链接探测：%s 不存在，跳过" % path)
         return 0
     lines = io.open(path, encoding="utf-8", errors="replace").read().split("\n")
-    blocks, urls, i = [], [], 0
+    blocks, urls, grps, i = [], [], [], 0
     while i < len(lines):
         if lines[i].startswith("#EXTINF"):
             j = i + 1
@@ -507,13 +510,21 @@ def filter_dead_links(path, strict=True):
                 j += 1
             if j < len(lines):
                 u = lines[j].strip()
+                mm = re.search(r'group-title="([^"]*)"', lines[i])
                 blocks.append((i, j + 1, u))
                 urls.append(u)
+                grps.append(mm.group(1) if mm else "")
                 i = j + 1
                 continue
         i += 1
 
-    uniq = sorted(u for u in set(urls) if u.lower().startswith(("http://", "https://")))
+    guard = set(skip_groups)
+    protected = {u for u, g in zip(urls, grps) if g in guard}
+    uniq = sorted(u for u in set(urls)
+                  if u.lower().startswith(("http://", "https://")) and u not in protected)
+    if protected:
+        print("链接探测：跳过分组 %s | %d 条不参与探测（整组保留）"
+              % (" / ".join(skip_groups), len(protected)))
     if not uniq:
         print("链接探测：%s 没有可测的 http(s) 地址，跳过" % os.path.basename(path))
         return len(blocks)
@@ -609,10 +620,8 @@ def main():
     ap.add_argument("--rules", default=DEFAULT_RULES, help="规则总表 JSON（默认 bm_bend.json）")
     ap.add_argument("--no-upstream-alias", action="store_true",
                     help="不并入上游别名表（只用自建别名 + 自有规则）")
-    ap.add_argument("--filter", action="store_true",
-                    help="生成后做失效链接探测并剔除（默认关闭：hb 走内网组播，产出保留上游全量）")
     ap.add_argument("--skip-filter", action="store_true",
-                    help="已废弃，默认即不探测；保留仅为兼容旧命令行")
+                    help="整轮跳过失效探测（含 %s，产物保留全量）" % " / ".join(PROTECT_GROUPS))
     args = ap.parse_args()
     if not args.prefix:
         raise SystemExit("缺少 udpxy 前缀：设置环境变量 UDP_PREFIX，或加 --prefix http://<host>:4022/udp/")
@@ -661,10 +670,10 @@ def main():
             print("   [%s] %s" % (g, n))
 
 
-    if args.filter:
-        filter_dead_links(args.out)
+    if args.skip_filter:
+        print("链接探测：已按 --skip-filter 跳过，产物保留上游全量 %d 条" % len(rows))
     else:
-        print("链接探测：跳过（hb 走内网组播，产物保留上游全量 %d 条）" % len(rows))
+        filter_dead_links(args.out, skip_groups=PROTECT_GROUPS)
 
 if __name__ == "__main__":
     main()

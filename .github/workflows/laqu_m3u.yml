@@ -15,7 +15,7 @@
 # 2026-12-07 由 update-hb-m3u.yml / update-fy-m3u.yml / update-cj-m3u.yml 合并而来
 # 2026-12-07 filter_report.log 不再入库（探测摘要只在 Actions 日志里）
 # 2026-12-07 失效链接探测内联进脚本（原 filter_links.py 已删除），生成即筛
-# 2026-12-14 hb 不再探测（内网组播在公网 runner 上探不准），fy / cj 保留
+# 2026-12-14 hb 的「央视频道」「河北频道」两组免测（PROTECT_GROUPS），其余分组照剔
 # 2026-12-08 fy 上游 cmvideo 的 jpg 封面图不稳定（同批 URL 先 200 后全 404，酷9 不显图），
 #            故 fy 兜底回退为 hebei（暂无图标v2）；等 24 张图入库后本地匹配会自动接管
 # 2026-12-08 四个脚由 fetch_* 改名为 laqu_*

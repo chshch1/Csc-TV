@@ -61,7 +61,7 @@ udp  ──▶  laqu_hebei.py  ──▶  hb.m3u  ──▶  播放器订阅
 上游别名页 / 镜像 ──▶ laqu_bm_bd.py ──▶ bm_yuan.json
 ```
 
-`laqu_fyang.py` 与 `laqu_caiji.py` 写完后会就地做一次**失效链接探测**，不再有单独的过滤脚本；`laqu_hebei.py` 不探测，产出恒为上游全量。
+三个抓取脚本写完后都会就地做一次**失效链接探测**，不再有单独的过滤脚本；其中 `laqu_hebei.py` 对「央视频道」「河北频道」两组整组免测，其余分组照常剔除。
 
 **EPG 由本仓统一提供**：三份列表给每个频道写 `tvg-id`（值 = 别名表标准名过 `canon()`），头部带 `x-tvg-url`，固定指向 `https://gcore.jsdelivr.net/gh/chshch1/Csc-TV@main/epg/epg.xml.gz`，并在末尾追加唯一 query `?v=YYYYMMDD-hb|fy|cj`，按北京时间每天换代、三份各不相同；播放器按 URL 记账，地址一变就重新下节目单，用来绕开客户端把旧 EPG 缓存住的问题；同一天内多次构建保持同一个值，想要每次构建都变就给工作流加环境变量 `EPG_STAMP`；gz 版体积小、国内可达；jsDelivr 对 `@main` 有 12 小时缓存，由本仓 `laqu_epg.yml` 每次提交后调 purge 刷掉；112114 + fanmingming 两源合并，同频道择一源不混时间轴，由 `build_epg.py` 随海纳思的定时调度生成一轮。
 
@@ -127,7 +127,8 @@ http://<海纳思地址>/cj.m3u
 
 ### 失效链接剔除
 
-- **只对 `fy` / `cj` 生效，`hb` 不做剔除。** `hb` 的全部地址都要经家宽 udpxy 转 http 才能在公网访问，GitHub runner 上的探测结果反映的是「那一刻 udpxy 到组播源的情况」，不是频道真实可用性；实测每轮会随机掉 2–9 个单源台，而复用的是每轮重建、下一轮又回来自动恢复。因此 `laqu_hebei.py` 默认不探测，`hb.m3u` 恒为 `udp` 的全量，需要临时排查时加 `--filter`。
+- **`hb` 的「央视频道」「河北频道」两组整组免测**（`laqu_hebei.py` 的 `PROTECT_GROUPS`）。这两组是本地组播的骨干台（25 + 36 条），大多只有一个源，公网 runner 上偶尔一次探不到，整个台就会被抹掉；而它们恰恰是最不该消失的。其余分组（卫视 / 高清 / 县级 / 特色 / 经典 / 测试）照常剔除，那些组里失效的多是真停播。
+- 想整轮都不探测加 `--skip-filter`（产物为上游全量）。
 - 探测只测 `http/https`，`udp/rtp` 不参与：16 并发初筛 + 8 并发复核，**两轮都失效才删**。
 - 失效占比超过阈值（fy 30 %，cj 50 %）时判为探测端网络受限，这一轮一条不删，写回的文件与原来一致。
 - 删完后同步改写头部统计，并在日志里逐条打印被删频道，标注「确认失效」（连接被拒 / 404 / 410 / 503）还是「存疑超时」，便于区分真死与探测端抖动。
@@ -326,7 +327,7 @@ Csc-TV/
 脚本分工：
 
 ```text
-laqu_hebei.py    解析 udp → resolve() 定台标 → rewrite() 换地址 → 写 hb.m3u（全量，不探测）
+laqu_hebei.py    解析 udp → resolve() 定台标 → rewrite() 换地址 → 写 hb.m3u → 剔失效链接（央视/河北两组免测）
 laqu_bm_bd.py    官方别名页 / 上游镜像 → 过滤 → 写 bm_yuan.json
 laqu_fyang.py    拉 Secret 里的上游 → 分组改名排序 → 名字清理 → 台标重配 → 写 fy.m3u → 剔失效链接
 laqu_caiji.py    拉三路上游 → 加来源前缀 → 排序 → 台标重配 → 写 cj.m3u → 剔失效链接

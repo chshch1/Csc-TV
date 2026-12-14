@@ -472,6 +472,12 @@ def _probe(url, timeout):
     return "unknown"
 
 
+def _pad_disp(s, width):
+    """按终端显示宽度左对齐（中日韩字符按 2 列计），用于日志里的频道名对齐"""
+    n = sum(2 if ord(c) > 0x2E80 else 1 for c in s)
+    return s + " " * max(1, width - n)
+
+
 def _sweep(urls, threads, timeout):
     """并发探测，返回 {url: 状态}"""
     out = {}
@@ -543,11 +549,13 @@ def filter_dead_links(path, strict=True):
               % (dead_n, len(uniq)))
         dead = set()
 
-    skip, dropped = set(), 0
+    skip, dropped, gone = set(), 0, []
     for s, e, u in blocks:
         if u in dead:
             skip.update(range(s, e))
             dropped += 1
+            nm = lines[s].split(",", 1)[1].strip() if "," in lines[s] else ""
+            gone.append((nm, u, "存疑超时" if u in unknown else "确认失效"))
 
     kept = [b for b in blocks if b[2] not in dead]
     logo_n = sum(1 for s, e, u in kept if 'tvg-logo="' in lines[s])
@@ -557,8 +565,13 @@ def filter_dead_links(path, strict=True):
     out = re.sub(r"无台标 \d+", "无台标 %d" % (len(kept) - logo_n), out, count=1)
     atomic_write(path, out)
     print("剔除频道 %d 条，%s 现有 %d 频道" % (dropped, os.path.basename(path), len(kept)))
-    for u in sorted(dead)[:5]:
-        print("   失效:", u[:110])
+    if gone:
+        hard = sum(1 for g in gone if g[2] == "确认失效")
+        print("   被删明细：确认失效 %d / 存疑超时 %d" % (hard, len(gone) - hard))
+        for nm, u, st in gone[:40]:
+            print("     %s%s  [%s]" % (_pad_disp(nm or "(未命名)", 20), u[:110], st))
+        if len(gone) > 40:
+            print("     … 另有 %d 条未列出" % (len(gone) - 40))
     return len(kept)
 
 

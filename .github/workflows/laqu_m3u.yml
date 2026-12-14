@@ -123,7 +123,7 @@ jobs:
       # ---------- 产物：不入库，走 artifact 供海纳思拉取 ----------
       - name: Upload lists (artifact)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: lists
           path: |

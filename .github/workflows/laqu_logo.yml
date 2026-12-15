@@ -13,6 +13,8 @@
 # 2026-12-09 最终决定：schedule 已彻底删除（最后一条 schedule 运行停在 12-07，
 #            12-08 / 12-09 均未投递），唯一入口是外部定时任务的 workflow_dispatch。
 # 单独 dispatch / push 触发时独立运行；海纳思按 EPG → 列表 → 台标的顺序依次派发。
+name: laqu_logo
+
 on:
   workflow_call:
   workflow_dispatch:

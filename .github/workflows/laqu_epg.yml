@@ -1,6 +1,8 @@
 # 合并 112114 + fanmingming 两份公开 EPG，只保留 hb / fy / cj 三份列表用到的频道，
 # 产物两份，内容完全一致：epg/epg.xml.gz（约 70KB）与 epg/epg.xml（约 0.8MB 明文）。
 # 列表头部 x-tvg-url 指向 .gz；明文那份给不认 .gz 的播放器、以及酷9 里手动填 EPG 订阅时用。
+# 2026-12-16 排在 laqu_m3u 之后跑：用当期列表的 tvg-id 建节目单（不再慢一轮）；
+#            取 artifact 按时间倒序回溯，本轮残缺会自动退回上一份完整的。
 # 目录：epg/ 放节目单与合并脚本，logo/ 放台标 PNG 与补齐脚本，各自独立维护。
 # 2026-12-14 从 TV-Store 整体搬回本仓，节目单与台标同库同目录，一起走本仓 jsDelivr。
 # 时间：2026-12-09 起改为「非整点、每天 2 档尝试 + 当天已产出就跳过」。
@@ -20,6 +22,8 @@
 #            同库读自己的 artifact 用自带的 GITHUB_TOKEN 即可，所以下面 permissions 里
 #            必须显式给 actions: read（一旦写了 permissions 块，默认权限会被收窄）。
 # 提交信息里带上"台/条/体积"，不额外落统计文件。
+name: laqu_epg
+
 on:
   workflow_call:
   workflow_dispatch:
@@ -48,39 +52,48 @@ jobs:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          mkdir -p "$RUNNER_TEMP/lists"
           resp="$RUNNER_TEMP/artifacts.json"
           code=$(curl -sS -o "$resp" -w '%{http_code}' \
             -H "Authorization: Bearer ${REPO_TOKEN}" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts?name=lists&per_page=5")
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts?name=lists&per_page=10")
           if [ "$code" != "200" ]; then
             echo "::error::查 Csc-TV 的 artifact 失败（HTTP ${code}）：$(head -c 200 "$resp")"
             echo "读本库 artifact 需要 permissions: actions: read。"
             exit 1
           fi
-          aid=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(a[0]['id'] if a else '')" "$resp")
-          if [ -z "$aid" ]; then
+          # 时间倒序，回溯最多 5 份，取第一个三份齐全的。
+          # 正常情况第一份就齐；本轮列表残缺（某脚本失败）时自动退回上一份完整的，
+          # 既不拿残缺列表把节目单剪掉一大半，也不至于一轮失败就整轮不更新。
+          IDS=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));a=[x for x in d.get('artifacts',[]) if not x.get('expired')];a.sort(key=lambda x:x['created_at'],reverse=True);print(' '.join(str(x['id']) for x in a[:5]))" "$resp")
+          if [ -z "$IDS" ]; then
             echo "::error::Csc-TV 目前没有未过期的 lists artifact（列表已不入库，只能走 artifact）"
             exit 1
           fi
-          echo "artifact #$aid"
-          loc=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer ${REPO_TOKEN}" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${aid}/zip")
-          if [ -z "$loc" ]; then
-            echo "::error::拿不到 artifact #${aid} 的下载地址（权限不足或已过期）"
+          used=""
+          for aid in $IDS; do
+            loc=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer ${REPO_TOKEN}" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${aid}/zip")
+            if [ -z "$loc" ]; then
+              echo "artifact #${aid} 拿不到下载地址，跳过"
+              continue
+            fi
+            rm -rf "$RUNNER_TEMP/lists"; mkdir -p "$RUNNER_TEMP/lists"
+            curl -fsSL -o "$RUNNER_TEMP/lists.zip" "$loc"
+            unzip -o -q "$RUNNER_TEMP/lists.zip" -d "$RUNNER_TEMP/lists"
+            ok=1
+            for f in hb fy cj; do [ -s "$RUNNER_TEMP/lists/$f.m3u" ] || ok=0; done
+            if [ "$ok" = "1" ]; then
+              used="$aid"
+              echo "采用 artifact #${aid}（三份齐全）"
+              break
+            fi
+            echo "artifact #${aid} 残缺（缺 hb/fy/cj 之一），回溯更早一份"
+          done
+          if [ -z "$used" ]; then
+            echo "::error::回溯 5 份 artifact 都没有三份齐全的（hb/fy/cj），本轮不动 EPG"
             exit 1
           fi
-          curl -fsSL -o "$RUNNER_TEMP/lists.zip" "$loc"
-          unzip -o -q "$RUNNER_TEMP/lists.zip" -d "$RUNNER_TEMP/lists"
           ls -l "$RUNNER_TEMP/lists"
-          # 三份齐全才继续：某一轮 hb/fy/cj 有脚本失败时 artifact 会是残缺的，
-          # 拿它过滤 EPG 会把节目单剪掉一大半
-          for f in hb fy cj; do
-            if [ ! -s "$RUNNER_TEMP/lists/$f.m3u" ]; then
-              echo "::error::artifact 里缺 $f.m3u（该轮列表未全部构建成功），本轮不动 EPG"
-              exit 1
-            fi
-          done
 
       - name: 合并 EPG
         env:

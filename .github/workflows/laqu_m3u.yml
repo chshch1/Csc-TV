@@ -25,6 +25,8 @@
 # 2026-12-14 udpxy 前缀（UDP_PREFIX）与上游聚合基址（CJ_BASE）挪进 Secrets，
 #            两个脚本只从环境变量取，仓库里不再出现明文主机名。
 # 2026-12-14 起 EPG 与台标搬回本仓：epg/ 存节目单、logo/ 存台标，与本文件构成同一条链。
+name: laqu_m3u
+
 on:
   workflow_call:
   push:

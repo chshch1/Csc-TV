@@ -497,7 +497,8 @@ def main():
     lines = ['#EXTM3U x-tvg-url="%s"' % hebmod.epg_url("cj")]
     counts = collections.Counter(g for _, g, _ in rows)
     # 头部只放总条数：剔除失效链接后由 filter_dead_links() 同步改写，避免与来源分项对不上
-    ok_src = " / ".join("%s %d" % (p, source_counts[p]) for p, _u, _f in SOURCES)
+    # 某源本次空响应时 source_counts 里没有该 key，必须用 get 兜 0，否则整轮 KeyError
+    ok_src = " / ".join("%s %d" % (p, source_counts.get(p, 0)) for p, _u, _f in SOURCES)
     head2 = "# %s 合并 | 共 %d 频道" % (ok_src, len(rows))
     if hidden:
         head2 += " | 屏蔽赛事台 %d 条" % len(hidden)

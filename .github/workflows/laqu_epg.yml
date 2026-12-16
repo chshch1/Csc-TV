@@ -17,7 +17,9 @@
 # 2026-12-09 最终决定：schedule 已彻底删除（本库历史 schedule 触发恒为 0），
 #       唯一入口是外部定时任务打的 workflow_dispatch（每天 07:00，云电脑）；
 #       push 改动 build_epg.py 或本文件时也会跑一轮，用于即时验证。
-# 单独 dispatch / push 触发时独立运行；海纳思按 EPG → 列表 → 台标的顺序依次派发。
+# 排在 laqu_m3u 之后：列表完成（workflow_run）就自动重建，用当期列表的 tvg-id 建节目单。
+# 不再挂 push: laqu_hebei.py —— 改它只会先触发列表，再由 workflow_run 带起本流程，
+# 避免「两个 workflow 被同一次 push 同时命中而并行、EPG 读到改动前的旧列表」。
 # 2026-12-14 三份列表不再进 Csc-TV 仓库，改为读取其 Actions artifact（名称 lists）。
 #            同库读自己的 artifact 用自带的 GITHUB_TOKEN 即可，所以下面 permissions 里
 #            必须显式给 actions: read（一旦写了 permissions 块，默认权限会被收窄）。
@@ -27,10 +29,12 @@ name: laqu_epg
 on:
   workflow_call:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["laqu_m3u"]     # 名称取自 laqu_m3u.yml 的 name 字段
+    types: [completed]          # 成功或失败都跟一轮：失败时按时间回溯取上一份齐全的列表
   push:
     paths:
       - 'epg/build_epg.py'
-      - 'laqu_hebei.py'          # canon() 与列表侧共用，改它必须重建 EPG
       - '.github/workflows/laqu_epg.yml'
 
 permissions:
@@ -47,6 +51,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          # workflow_run 触发时 github.sha 是上游那次运行的 commit，这里强制取默认分支最新
+          ref: main
       - name: 取三份列表（Csc-TV artifact）
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}

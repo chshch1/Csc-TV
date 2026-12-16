@@ -1638,10 +1638,6 @@
   <programme channel="cctv4" start="20261217230400 +0800" stop="20261217235000 +0800">    <title>米良与麦青21/26</title></programme>
   <programme channel="cctv4" start="20261217235000 +0800" stop="20261218000000 +0800">    <title>米良与麦青22/26</title></programme>
   <programme channel="cctv4" start="20261218000000 +0800" stop="20261218003600 +0800">    <title>米良与麦青(22)</title></programme>
-  <programme channel="cctv4k" start="20261215200100 +0800" stop="20261215200100 +0800">    <title>4K宣传片-食安中国</title></programme>
-  <programme channel="cctv4k" start="20261215200100 +0800" stop="20261215200300 +0800">    <title>4K宣传片-非遗里的中国第五季</title></programme>
-  <programme channel="cctv4k" start="20261215200300 +0800" stop="20261215200300 +0800">    <title>4K节目预告</title></programme>
-  <programme channel="cctv4k" start="20261215200300 +0800" stop="20261215204900 +0800">    <title>好好的时光-（4K）-3/40</title></programme>
   <programme channel="cctv4k" start="20261215204900 +0800" stop="20261215205000 +0800">    <title>4K宣传片-大雪2026</title></programme>
   <programme channel="cctv4k" start="20261215205000 +0800" stop="20261215213600 +0800">    <title>好好的时光-（4K）-4/40</title></programme>
   <programme channel="cctv4k" start="20261215213600 +0800" stop="20261215213600 +0800">    <title>4K宣传片-标识演绎2026-6</title></programme>
@@ -2238,7 +2234,6 @@
   <programme channel="cctv6电影" start="20261217222400 +0800" stop="20261217230000 +0800">    <title>斯大林格勒(上)</title></programme>
   <programme channel="cctv6电影" start="20261217230000 +0800" stop="20261217230100 +0800">    <title>中国体育彩票阳光开奖</title></programme>
   <programme channel="cctv6电影" start="20261217230100 +0800" stop="20261218003100 +0800">    <title>斯大林格勒(下)</title></programme>
-  <programme channel="cctv7" start="20261215200300 +0800" stop="20261215200900 +0800">    <title>国防微视频-军歌嘹亮-祖国交给我一片海（2026）</title></programme>
   <programme channel="cctv7" start="20261215200900 +0800" stop="20261215204300 +0800">    <title>防务新观察-2026-349</title></programme>
   <programme channel="cctv7" start="20261215204300 +0800" stop="20261215211700 +0800">    <title>军事纪实-2026-249</title></programme>
   <programme channel="cctv7" start="20261215211700 +0800" stop="20261215215300 +0800">    <title>军事科技-2026-50</title></programme>
@@ -2321,7 +2316,6 @@
   <programme channel="cctv7" start="20261217224200 +0800" stop="20261217233300 +0800">    <title>五星剧场-沉默的荣耀6/39</title></programme>
   <programme channel="cctv7" start="20261217233300 +0800" stop="20261217235900 +0800">    <title>军事纪实-2026-251</title></programme>
   <programme channel="cctv7" start="20261218000000 +0800" stop="20261218000700 +0800">    <title>军事纪实</title></programme>
-  <programme channel="cctv7国防军事" start="20261215200300 +0800" stop="20261215200900 +0800">    <title>国防微视频-军歌嘹亮-祖国交给我一片海（2026）</title></programme>
   <programme channel="cctv7国防军事" start="20261215200900 +0800" stop="20261215204300 +0800">    <title>防务新观察-2026-349</title></programme>
   <programme channel="cctv7国防军事" start="20261215204300 +0800" stop="20261215211700 +0800">    <title>军事纪实-2026-249</title></programme>
   <programme channel="cctv7国防军事" start="20261215211700 +0800" stop="20261215215300 +0800">    <title>军事科技-2026-50</title></programme>
@@ -2487,8 +2481,6 @@
   <programme channel="cctv8" start="20261217222700 +0800" stop="20261217231700 +0800">    <title>广州风云4/36</title></programme>
   <programme channel="cctv8" start="20261217231700 +0800" stop="20261218000000 +0800">    <title>主角29/48</title></programme>
   <programme channel="cctv8" start="20261218000000 +0800" stop="20261218000500 +0800">    <title>主角(29)</title></programme>
-  <programme channel="cctv8k" start="20261215200200 +0800" stop="20261215200300 +0800">    <title>品牌强国工程2026形象宣传片(4)</title></programme>
-  <programme channel="cctv8k" start="20261215200300 +0800" stop="20261215200600 +0800">    <title>大国之翼同风起宣传片</title></programme>
   <programme channel="cctv8k" start="20261215200600 +0800" stop="20261215200800 +0800">    <title>国博文物展示大盂鼎</title></programme>
   <programme channel="cctv8k" start="20261215200800 +0800" stop="20261215202800 +0800">    <title>魅力海南</title></programme>
   <programme channel="cctv8k" start="20261215202800 +0800" stop="20261215202900 +0800">    <title>8K超万象莲荷</title></programme>

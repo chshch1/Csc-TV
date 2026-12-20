@@ -773,7 +773,6 @@
   <programme channel="cctv13新闻" start="20261223000000 +0800" stop="20261223010000 +0800">    <title>午夜新闻</title></programme>
   <programme channel="cctv13新闻" start="20261223010000 +0800" stop="20261223012100 +0800">    <title>新闻直播间</title></programme>
   <programme channel="cctv13新闻" start="20261223012100 +0800" stop="20261223013700 +0800">    <title>焦点访谈</title></programme>
-  <programme channel="cctv14" start="20261220183500 +0800" stop="20261220215000 +0800">    <title>动画大放映</title></programme>
   <programme channel="cctv14" start="20261220215000 +0800" stop="20261220232900 +0800">    <title>回民支队</title></programme>
   <programme channel="cctv14" start="20261220232900 +0800" stop="20261221000000 +0800">    <title>归队(20)</title></programme>
   <programme channel="cctv14" start="20261221001900 +0800" stop="20261221010900 +0800">    <title>归队-21/34</title></programme>
@@ -816,7 +815,6 @@
   <programme channel="cctv14" start="20261222232700 +0800" stop="20261222235900 +0800">    <title>归队-24/34</title></programme>
   <programme channel="cctv14" start="20261223000000 +0800" stop="20261223001700 +0800">    <title>归队(24)</title></programme>
   <programme channel="cctv14" start="20261223001700 +0800" stop="20261223055500 +0800">    <title>归队(25)</title></programme>
-  <programme channel="cctv14少儿" start="20261220183500 +0800" stop="20261220215000 +0800">    <title>动画大放映</title></programme>
   <programme channel="cctv14少儿" start="20261220215000 +0800" stop="20261220232900 +0800">    <title>回民支队</title></programme>
   <programme channel="cctv14少儿" start="20261220232900 +0800" stop="20261221000000 +0800">    <title>归队(20)</title></programme>
   <programme channel="cctv14少儿" start="20261221001900 +0800" stop="20261221010900 +0800">    <title>归队-21/34</title></programme>
@@ -994,7 +992,6 @@
   <programme channel="cctv16" start="20261223000000 +0800" stop="20261223003000 +0800">    <title>奥林匹克典藏:2022年北京冬奥会</title></programme>
   <programme channel="cctv16" start="20261223003000 +0800" stop="20261223013000 +0800">    <title>单板滑雪大跳台世界杯北京站</title></programme>
   <programme channel="cctv16" start="20261223013000 +0800" stop="20261223023000 +0800">    <title>短道速滑世界巡回赛韩国首尔站</title></programme>
-  <programme channel="cctv17" start="20261220183600 +0800" stop="20261220185400 +0800">    <title>超级农人秀-短剧秀乡村-4</title></programme>
   <programme channel="cctv17" start="20261220185400 +0800" stop="20261220195000 +0800">    <title>山河锦绣6/33</title></programme>
   <programme channel="cctv17" start="20261220195000 +0800" stop="20261220204500 +0800">    <title>山河锦绣7/33</title></programme>
   <programme channel="cctv17" start="20261220204500 +0800" stop="20261220214400 +0800">    <title>田野欢歌-2026-43</title></programme>
@@ -1079,7 +1076,6 @@
   <programme channel="cctv17" start="20261223000000 +0800" stop="20261223000200 +0800">    <title>共富经</title></programme>
   <programme channel="cctv17" start="20261223000200 +0800" stop="20261223002900 +0800">    <title>乡理乡亲</title></programme>
   <programme channel="cctv17" start="20261223002900 +0800" stop="20261223055200 +0800">    <title>超级农人秀</title></programme>
-  <programme channel="cctv17农业农村" start="20261220183600 +0800" stop="20261220185400 +0800">    <title>超级农人秀-短剧秀乡村-4</title></programme>
   <programme channel="cctv17农业农村" start="20261220185400 +0800" stop="20261220195000 +0800">    <title>山河锦绣6/33</title></programme>
   <programme channel="cctv17农业农村" start="20261220195000 +0800" stop="20261220204500 +0800">    <title>山河锦绣7/33</title></programme>
   <programme channel="cctv17农业农村" start="20261220204500 +0800" stop="20261220214400 +0800">    <title>田野欢歌-2026-43</title></programme>
@@ -1625,7 +1621,6 @@
   <programme channel="cctv4" start="20261223000000 +0800" stop="20261223003600 +0800">    <title>红石榴餐厅(10)</title></programme>
   <programme channel="cctv4" start="20261223003600 +0800" stop="20261223012300 +0800">    <title>红石榴餐厅(11)</title></programme>
   <programme channel="cctv4" start="20261223012300 +0800" stop="20261223015300 +0800">    <title>中国文艺</title></programme>
-  <programme channel="cctv4k" start="20261220183800 +0800" stop="20261220190800 +0800">    <title>文脉春秋(41)</title></programme>
   <programme channel="cctv4k" start="20261220190800 +0800" stop="20261220191900 +0800">    <title>美丽中国:自然</title></programme>
   <programme channel="cctv4k" start="20261220191900 +0800" stop="20261220193000 +0800">    <title>千秋诗颂:画鸡</title></programme>
   <programme channel="cctv4k" start="20261220193000 +0800" stop="20261220200300 +0800">    <title>军武零距离精编</title></programme>
@@ -5601,7 +5596,6 @@
   <programme channel="凤凰资讯" start="20261222230000 +0800" stop="20261222232700 +0800">    <title>凤凰焦点新闻 2300</title></programme>
   <programme channel="凤凰资讯" start="20261222232700 +0800" stop="20261222233000 +0800">    <title>凤凰气象站</title></programme>
   <programme channel="凤凰资讯" start="20261222233000 +0800" stop="20261223000000 +0800">    <title>总编辑时间</title></programme>
-  <programme channel="动漫秀场" start="20261220183900 +0800" stop="20261220185200 +0800">    <title>新西游历险记(44)</title><desc>《新西游历险记》主要以“孙悟空”“唐僧”“猪八戒”“沙僧”师徒四人日常相处、一路上历险艰险、降妖除魔、九九八十一难中尽致体现西游精神，从而树立正确价值观，传播社</desc></programme>
   <programme channel="动漫秀场" start="20261220185200 +0800" stop="20261220185900 +0800">    <title>少儿动画精彩片段(38)</title><desc>动画片剧场，播放国内外动画片。</desc></programme>
   <programme channel="动漫秀场" start="20261220185900 +0800" stop="20261221000000 +0800">    <title>变形联盟之越空勇者(16)</title><desc>击败终极歼灭者后，海阳博士为帮助众人返回现世空间而启动聚核基因石，却不慎引起能量爆炸。爆炸的基因石碎片进入了不同的空间缝隙，引起空间缝隙能量失衡，导致大量时空异</desc></programme>
   <programme channel="动漫秀场" start="20261221000000 +0800" stop="20261221000700 +0800">    <title>毛毛镇Ⅲ(43)</title><desc>毛毛镇Ⅲ(43)</desc></programme>
@@ -6263,7 +6257,6 @@
   <programme channel="四川卫视" start="20261222231000 +0800" stop="20261222235000 +0800">    <title>又见三星堆</title></programme>
   <programme channel="四川卫视" start="20261222235000 +0800" stop="20261223010000 +0800">    <title>偏爱之恋Ⅱ</title></programme>
   <programme channel="四川卫视" start="20261223010000 +0800" stop="20261223055500 +0800">    <title>停机检修</title></programme>
-  <programme channel="四海钓鱼" start="20261220183500 +0800" stop="20261220185000 +0800">    <title>钓赛最前线:中华垂钓大赛总决赛</title></programme>
   <programme channel="四海钓鱼" start="20261220185000 +0800" stop="20261220191500 +0800">    <title>钓赛最前线:庐山西海垂钓运动季</title></programme>
   <programme channel="四海钓鱼" start="20261220191500 +0800" stop="20261220194500 +0800">    <title>渔具新视界:顺义渔具展</title></programme>
   <programme channel="四海钓鱼" start="20261220194500 +0800" stop="20261220200500 +0800">    <title>钓赛最前线</title></programme>
@@ -7214,7 +7207,6 @@
   <programme channel="新片放映厅" start="20261221183600 +0800" stop="20261221201100 +0800">    <title>突围</title></programme>
   <programme channel="新片放映厅" start="20261221201100 +0800" stop="20261221222200 +0800">    <title>陀螺女孩</title></programme>
   <programme channel="新片放映厅" start="20261221222200 +0800" stop="20261221235900 +0800">    <title>乌蒙奇缘</title></programme>
-  <programme channel="新疆卫视" start="20261220183300 +0800" stop="20261220190000 +0800">    <title>舞乐新疆3</title></programme>
   <programme channel="新疆卫视" start="20261220190000 +0800" stop="20261220193000 +0800">    <title>转播中央台新闻联播</title></programme>
   <programme channel="新疆卫视" start="20261220193000 +0800" stop="20261220200000 +0800">    <title>新疆新闻联播</title></programme>
   <programme channel="新疆卫视" start="20261220200000 +0800" stop="20261220201200 +0800">    <title>今日聚焦</title></programme>
@@ -7373,7 +7365,6 @@
   <programme channel="梨园频道" start="20261222224000 +0800" stop="20261222234000 +0800">    <title>施公案</title></programme>
   <programme channel="梨园频道" start="20261222234000 +0800" stop="20261223000500 +0800">    <title>唱段欣赏</title></programme>
   <programme channel="梨园频道" start="20261223000500 +0800" stop="20261223022600 +0800">    <title>京剧:金玉奴</title></programme>
-  <programme channel="欢笑剧场" start="20261220183100 +0800" stop="20261220190100 +0800">    <title>美美搭特训营2:善用颜色巧搭</title><desc>美美搭特训营</desc></programme>
   <programme channel="欢笑剧场" start="20261220190100 +0800" stop="20261220193100 +0800">    <title>健身私享课1:腹肌撕裂者进阶</title><desc>以主打健身课程的超高清精品内容将为用户开启 新体验。</desc></programme>
   <programme channel="欢笑剧场" start="20261220193100 +0800" stop="20261220213700 +0800">    <title>艺术大厅:越剧</title><desc>经典歌剧、戏曲选萃播放。</desc></programme>
   <programme channel="欢笑剧场" start="20261220213700 +0800" stop="20261220220800 +0800">    <title>以器之名1(4):金韵花丝</title><desc>以器之名，宣扬中国文化。</desc></programme>
